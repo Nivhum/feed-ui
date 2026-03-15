@@ -1,0 +1,269 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignObjective {
+  AWARENESS
+  ENGAGEMENT
+  CONVERSION
+}
+
+enum MediaType {
+  WEB
+  DOOH
+  IN_VENUE
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  RUNNING
+  SCHEDULED
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum DeliveryEventType {
+  PLAY
+  IMPRESSION
+  CLICK
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum WalletTransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  REFUND
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  otpCode   String?
+  otpExpiry DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  advertiserProfile AdvertiserProfile?
+  campaigns        Campaign[]
+  notifications    Notification[]
+}
+
+model AdvertiserProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  companyName String?
+  firstName   String?
+  lastName    String?
+  phone       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  objective   CampaignObjective
+  status      CampaignStatus @default(DRAFT)
+  startDate   DateTime?
+  endDate     DateTime?
+  totalBudget Decimal  @db.Decimal(10, 2)
+  spentBudget Decimal  @default(0) @db.Decimal(10, 2)
+  targeting   Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  advertiserId String
+  advertiser   AdvertiserProfile @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  mediaSelections CampaignMediaSelection[]
+  creatives       Creative[]
+  orders          Order[]
+  moderationReviews ModerationReview[]
+  deliveryEvents  DeliveryEvent[]
+  notifications   Notification[]
+}
+
+model CampaignMediaSelection {
+  id         String    @id @default(cuid())
+  campaignId String
+  mediaType  MediaType
+  createdAt  DateTime  @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, mediaType])
+  @@index([campaignId])
+}
+
+model Creative {
+  id              String   @id @default(cuid())
+  campaignId      String
+  templateId      String?
+  assetId         String
+  qrCodeEnabled   Boolean  @default(false)
+  destinationUrl  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  asset    Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+}
+
+model Asset {
+  id          String   @id @default(cuid())
+  filename    String
+  originalName String
+  mimeType    String
+  size        Int
+  url         String
+  s3Key       String
+  width       Int?
+  height      Int?
+  duration    Int? // for video, in seconds
+  createdAt   DateTime @default(now())
+
+  creatives Creative[]
+}
+
+model InventorySource {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  units InventoryUnit[]
+}
+
+model InventoryUnit {
+  id          String   @id @default(cuid())
+  sourceId    String
+  name        String
+  description String?
+  location    Json? // { lat, lng, address }
+  mediaType   MediaType
+  pricing     Json // { basePrice, pricePerPlay, pricePerImpression, pricePerClick }
+  isActive    Boolean  @default(true)
+  capacity    Json? // { maxPlaysPerDay, maxImpressionsPerDay }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  source InventorySource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  deliveryEvents DeliveryEvent[]
+
+  @@index([sourceId])
+  @@index([mediaType])
+  @@index([isActive])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  campaignId      String
+  stripePaymentIntentId String @unique
+  amount          Decimal  @db.Decimal(10, 2)
+  status          String   // succeeded, failed, pending
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  walletLedgerEntries WalletLedger[]
+
+  @@index([campaignId])
+  @@index([stripePaymentIntentId])
+}
+
+model WalletLedger {
+  id          String   @id @default(cuid())
+  campaignId  String
+  orderId     String?
+  type        WalletTransactionType
+  amount      Decimal  @db.Decimal(10, 2)
+  balance     Decimal  @db.Decimal(10, 2) // running balance after this transaction
+  description String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId])
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model ModerationReview {
+  id          String   @id @default(cuid())
+  campaignId  String   @unique
+  status      ModerationStatus @default(PENDING)
+  reviewedBy  String? // userId of reviewer
+  reviewNotes String?
+  rejectionReasons Json? // array of reasons
+  reviewedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([status])
+}
+
+model DeliveryEvent {
+  id            String          @id @default(cuid())
+  campaignId    String
+  inventoryUnitId String
+  eventType     DeliveryEventType
+  amount        Decimal         @db.Decimal(10, 2) // cost of this event
+  metadata      Json? // { timestamp, location, etc }
+  createdAt     DateTime        @default(now())
+
+  campaign      Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  inventoryUnit InventoryUnit   @relation(fields: [inventoryUnitId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([inventoryUnitId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  campaignId String?
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+

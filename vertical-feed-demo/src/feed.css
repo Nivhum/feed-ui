@@ -1,0 +1,764 @@
+/* Feed page — fills the phone shell (position: relative) absolutely */
+.feed-page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.feed-top-bar {
+  position: absolute;
+  top: 44px; /* sit below the phone status bar */
+  left: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 0 16px;
+}
+
+.feed-logo {
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: #fff;
+}
+
+.feed-close {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 30px;
+  background: none;
+  padding: 0;
+  line-height: 1;
+  font-weight: 300;
+  opacity: 0.9;
+}
+
+.feed-close:hover {
+  opacity: 1;
+}
+
+.feed-scroll {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+}
+
+.feed-scroll::-webkit-scrollbar {
+  display: none; /* Chrome / Safari */
+}
+
+.feed-slide {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Video container: vertical cover; horizontal center + blur */
+.feed-video-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.feed-video-wrap.orientation-vertical .feed-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-video-wrap.orientation-horizontal .feed-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* subtle scale-up so the video feels slightly larger than raw contain */
+  transform: scale(1.08);
+  transform-origin: center center;
+}
+
+.feed-video-wrap.orientation-horizontal .feed-video-bg {
+  position: absolute;
+  inset: -20%;
+  filter: blur(40px);
+  opacity: 0.6;
+}
+
+.feed-video-wrap.orientation-horizontal .feed-video-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-video-el {
+  position: relative;
+  z-index: 1;
+}
+
+/* Full screen button — horizontal items only */
+.feed-fullscreen-btn {
+  position: absolute;
+  bottom: 80px;
+  right: 16px;
+  z-index: 6;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(0,0,0,0.5);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feed-fullscreen-btn:hover {
+  background: rgba(0,0,0,0.7);
+}
+
+/* Progress bar: 40px above bottom, 20px side inset */
+.feed-progress-bar {
+  position: absolute;
+  bottom: 40px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background: rgba(255,255,255,0.3);
+  z-index: 5;
+  border-radius: 2px;
+  overflow: hidden; /* clips fill's leading edge to the track's rounded corners */
+}
+
+.feed-progress-fill {
+  height: 100%;
+  background: #ff3b5c;
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+/* Bottom scrim gradient for text legibility */
+.feed-slide::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px;
+  background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 100%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Metadata: 20px above progress bar (40 bar-bottom + 3 bar-height + 20 gap) */
+.feed-metadata {
+  position: absolute;
+  left: 16px;
+  bottom: 63px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.feed-metadata-title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  width: 100%;
+}
+
+.feed-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Right-side icon column: share on top, sound below */
+.feed-icon-col {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 2px;
+}
+
+.feed-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  padding: 0;
+  opacity: 0.9;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.feed-icon-btn:hover  { opacity: 1; }
+.feed-icon-btn:active { transform: scale(0.9); }
+
+/* Title: max 2 lines with inline More… button */
+.feed-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.feed-title.expanded {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+.feed-more-btn {
+  display: inline;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.75);
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.feed-more-btn:hover {
+  color: #fff;
+}
+
+/* Poster fallback: animated gradient shimmer when video missing */
+.feed-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    110deg,
+    #1a1a2e 0%,
+    #1a1a2e 35%,
+    #252540 50%,
+    #1a1a2e 65%,
+    #1a1a2e 100%
+  );
+  background-size: 200% 100%;
+  animation: feed-poster-shimmer 2s ease-in-out infinite;
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+}
+
+.feed-video-wrap:has(.feed-video-el[data-loaded="true"]) .feed-poster {
+  display: none;
+}
+
+@keyframes feed-poster-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0 0; }
+}
+
+/* Empty-state fallback shown while manifest is loading or if fetch fails */
+.feed-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.5);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* ── Ad slide ──────────────────────────────────────────────────────────────── */
+
+/* Ad video: 16:9 letterboxed, centered vertically with black bars */
+.feed-video-wrap--ad {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.feed-video-wrap--ad .feed-video-el {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  object-fit: contain;
+  transform: none; /* no scale-up — ad fills the 16:9 box exactly */
+}
+
+
+/* Suppress the normal content scrim on ad slides */
+.feed-slide--ad::after {
+  display: none;
+}
+
+/* The only ad-specific override — yellow active fill, everything else inherited */
+.feed-progress-fill--ad {
+  background: #f5c518;
+}
+
+/* "Sponsored" pill — top-left */
+.feed-ad-sponsored {
+  position: absolute;
+  /* vertically centred within the top bar (top: 44px, height: 44px) */
+  top: 44px;
+  height: 44px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  z-index: 10;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* Controls wrapper sitting just above the bottom progress bar */
+.feed-ad-bottom {
+  position: absolute;
+  bottom: 43px; /* sits directly above the standard progress bar (bottom: 40px + 3px height) */
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 32px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 100%);
+}
+
+/* Controls row: left group + skip button */
+.feed-ad-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+/* Play/Pause · Sound · Time — evenly spaced horizontal group */
+.feed-ad-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tighten the icon buttons so they don't add extra whitespace */
+.feed-ad-controls-left .feed-icon-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* Time label: "0:12 / 0:15" */
+.feed-ad-time {
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+/* Skip Ad button */
+.feed-ad-skip {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: transparent;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  padding: 5px 15px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.feed-ad-skip:hover  { background: rgba(255,255,255,0.1); }
+.feed-ad-skip:active { opacity: 0.75; transform: scale(0.96); }
+
+/* Entry hint overlay */
+.feed-hint-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  pointer-events: none;
+  transition: opacity 0.5s ease-out;
+}
+
+.feed-hint-overlay.hidden {
+  opacity: 0;
+}
+
+.feed-hint-text {
+  color: rgba(255,255,255,0.9);
+  font-size: 16px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+/* ── Desktop Carousel (DFL) ──────────────────────────────────────────────────
+ *
+ *  .feed-page.feed-page--desktop   position: fixed, fills viewport, z-index: 100
+ *  ├─ .dfl-backdrop                blurred active-video background
+ *  ├─ .dfl-backdrop-overlay        dark scrim over backdrop
+ *  ├─ .dfl-close                   floating × button (top-right)
+ *  └─ .dfl-stage                   flex, fills viewport, centres .dfl-track
+ *       └─ .dfl-track              display:flex; gap:30px — the carousel row
+ *            ├─ [far-left]   .dfl-ci--preview | .dfl-slot-empty
+ *            ├─ [near-left]  .dfl-ci--preview | .dfl-slot-empty
+ *            ├─ .dfl-nav.dfl-nav--prev   ← arrow (60×60)
+ *            ├─ .dfl-ci--active          centre video (420px wide)
+ *            ├─ .dfl-nav.dfl-nav--next   → arrow (60×60)
+ *            ├─ [near-right] .dfl-ci--preview | .dfl-slot-empty
+ *            └─ [far-right]  .dfl-ci--preview | .dfl-slot-empty
+ *
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/* ── Desktop root: escape the phone-shell, cover the full viewport ── */
+.feed-page.feed-page--desktop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 100;
+}
+
+/* ── Backdrop ── */
+
+.dfl-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.dfl-backdrop-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  filter: blur(38px);
+  opacity: 0.45;
+  /* Fade in when the active item changes (React remounts via key) */
+  animation: dfl-backdrop-fadein 0.45s ease forwards;
+}
+
+@keyframes dfl-backdrop-fadein {
+  from { opacity: 0; }
+  to   { opacity: 0.45; }
+}
+
+.dfl-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+/* ── Close button ── */
+
+.dfl-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  line-height: 1;
+}
+
+.dfl-close:hover {
+  background: rgba(0, 0, 0, 0.78);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Carousel stage ──────────────────────────────────────────────────────────
+ *
+ * .dfl-stage covers the full overlay. All carousel items are children with
+ * position: absolute, centered via left:50% top:50% + transform.
+ *
+ * Fixed visual slots (X offset from viewport centre):
+ *   center:     0 px
+ *   near-L/R: ±399 px   ( active_half + gap + arrow + gap + preview_half )
+ *   far-L/R:  ±567 px   ( near ± gap + preview_W )
+ *
+ * Arrows are also position: absolute inside the stage.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+.dfl-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* Ghost scroll container — satisfies FeedPage's scrollRef /
+   IntersectionObserver / ad-lock effect.  Zero dimensions so its children
+   are never intersecting → visibleIndex only changes via onNavigate. */
+.dfl-scroll-ghost {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ── Carousel items ──────────────────────────────────────────────────────────
+ *
+ * Every .dfl-ci is position:absolute inside .dfl-stage, centred via
+ *   left: 50%;  top: 50%;
+ * and placed in its slot by an inline transform:
+ *   translateX(calc(-50% + {slotX}px)) translateY(-50%)
+ *
+ * Transition is applied as an INLINE STYLE only on the two animating cards
+ * (outgoing centre + incoming near-preview). All other cards have
+ * transition:none so they stay perfectly still during navigation.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+.dfl-ci {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Default = active dimensions */
+  width: 420px;
+  height: min(calc(100svh - 40px), 780px);
+  border-radius: 12px;
+  overflow: hidden;
+  /* No CSS transition here — applied inline only on the two swap cards */
+}
+
+/* Active item: prominent depth shadow */
+.dfl-ci--active {
+  box-shadow: 0 8px 56px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* .dfl-ci-inner: full-size inner wrapper — stacking context for card content. */
+.dfl-ci-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * ── Preview cards: uniform fixed dimensions ──────────────────────────────────
+ *
+ * All side preview cards (near AND far, left AND right) share one fixed size.
+ * This overrides the base .dfl-ci dimensions (420px × 780px) so the card
+ * container is always 138 × 246 px regardless of video orientation.
+ *
+ * Size math: 138px wide × 246px tall ≈ 9:16 portrait ratio.
+ * Matches PREVIEW_W = 138 constant in DesktopFeedLayout.tsx.
+ * No CSS scale() is used — position in the carousel is pure translateX.
+ */
+.dfl-ci--preview {
+  width:  138px;
+  height: 246px;
+}
+
+/* Hide all player chrome so only the thumbnail image shows */
+.dfl-ci--preview .feed-metadata,
+.dfl-ci--preview .feed-progress-bar,
+.dfl-ci--preview .feed-ad-bottom,
+.dfl-ci--preview .feed-ad-sponsored {
+  display: none;
+}
+
+/*
+ * Force the video wrapper to act as a plain block (not flex) so the video
+ * element fills it as an absolutely-positioned child, not a flex item.
+ * Applies to both normal-video and ad-video wrappers.
+ */
+.dfl-ci--preview .feed-video-wrap,
+.dfl-ci--preview .feed-video-wrap--ad {
+  display: block;
+}
+
+/*
+ * Force every video element inside a preview card to fill the card completely
+ * with cropped cover, regardless of its original orientation or aspect ratio.
+ * !important is required to win over the orientation-specific and ad-specific
+ * rules (object-fit: contain, aspect-ratio: 16/9, transform: scale(1.08)).
+ */
+.dfl-ci--preview .feed-video-el {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  aspect-ratio: unset !important;
+  max-height: unset !important;
+  transform: none !important;
+}
+
+/* Blurred bg is only relevant for contain-mode; irrelevant now cover is forced */
+.dfl-ci--preview .feed-video-bg {
+  display: none;
+}
+
+/* Preview title overlay — gradient + clip-2 title at the bottom */
+.dfl-ci-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 40px 12px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.dfl-ci-overlay-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* "Up Next" badge on the nearest right preview card */
+.dfl-ci-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.58);
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+  z-index: 5;
+}
+
+/* ── Navigation arrows ───────────────────────────────────────────────────────
+ *
+ * Absolutely positioned inside .dfl-stage. Vertically centred with
+ * top:50% + translateY(-50%). Horizontal position sits in the gap between
+ * the active card and the near-preview:
+ *
+ *   active half  = 210 px
+ *   gap          =  30 px   → arrow left edge at 240 px from centre
+ *   arrow        =  60 px   → arrow right edge at 300 px from centre
+ *   gap          =  30 px   → near-preview left edge at 330 px
+ *
+ *   left:  calc(50% - 300px)   ← arrow left edge 300 px left of centre
+ *   right: calc(50% - 300px)   → arrow right edge 300 px right of centre
+ * ────────────────────────────────────────────────────────────────────────── */
+
+.dfl-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  /* Layered background: dark fill + subtle radial highlight at the top */
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.07) 0%, transparent 70%),
+    rgba(20, 20, 20, 0.72);
+  /* Outer rim: soft light edge top, darker base below — gives depth */
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.55),   /* drop shadow for lift */
+    inset 0 1px 0 rgba(255,255,255,0.12); /* inner top highlight */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(220, 220, 220, 0.9);
+  cursor: pointer;
+  /* Transition all visual props + scale for hover feedback */
+  transition:
+    background   0.18s ease,
+    box-shadow   0.18s ease,
+    border-color 0.18s ease,
+    transform    0.18s ease,
+    opacity      0.18s ease;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.dfl-nav:hover {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.12) 0%, transparent 70%),
+    rgba(40, 40, 40, 0.88);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255,255,255,0.18);
+  transform: translateY(-50%) scale(1.08);
+  color: #fff;
+}
+
+.dfl-nav:active {
+  transform: translateY(-50%) scale(0.96);
+  transition-duration: 0.08s;
+}
+
+.dfl-nav:disabled {
+  opacity: 0.20;
+  cursor: default;
+  pointer-events: none;
+}
+
+.dfl-nav--prev { left:  calc(50% - 300px); }
+.dfl-nav--next { right: calc(50% - 300px); }

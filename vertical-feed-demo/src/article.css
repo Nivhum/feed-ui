@@ -1,0 +1,752 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Article page — mobile (phone shell) styles
+   These rules are written for the 390 × 844 px phone shell used on mobile.
+   All desktop overrides live exclusively in the @media block at the bottom.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.article-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+/* ── Mobile header ── */
+.article-header {
+  flex-shrink: 0;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.article-logo {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.article-byline {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: #666;
+}
+
+/* ── Scrollable content area ── */
+.article-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 24px;
+}
+
+.article-main--locked {
+  overflow: hidden;
+}
+
+/* ── Shared typography ── */
+.article-headline {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+
+.article-body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: 0 0 14px;
+  color: #333;
+}
+
+/* ── Desktop-only elements — hidden on mobile ── */
+.article-pub-strip,
+.article-nav,
+.article-category,
+.article-subheadline,
+.article-meta,
+.article-hero,
+.article-section-head,
+.article-quote,
+.article-analysis,
+.article-sidebar,
+.article-footer {
+  display: none;
+}
+
+/* ── article-body-wrap: single column on mobile ── */
+.article-body-wrap {
+  display: contents; /* transparent — children flow directly into article-main */
+}
+
+.article-main-column {
+  display: block;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Desktop layout  ≥ 1024 px
+   Applies only when ArticlePage is rendered outside the phone shell.
+   ───────────────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+
+  /* ── Page root: normal document flow, no flex constraints ── */
+  .article-page {
+    display: block;
+    min-height: 100vh;
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  /* ── Hide the mobile-only header ── */
+  .article-header {
+    display: none;
+  }
+
+  /* ── Scrollable main: let the whole page scroll ── */
+  .article-main {
+    flex: none;
+    min-height: 0;
+    overflow-y: visible;
+    padding: 0;
+  }
+
+  .article-main--locked {
+    overflow: visible; /* page scroll locked by body.overflow on desktop */
+  }
+
+  /* ══════════════════════════════════════════════
+     NAVIGATION BAR
+     ════════════════════════════════════════════ */
+  .article-nav {
+    display: block;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .article-nav-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .article-nav-logo {
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #1a1a1a;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .article-nav-links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .article-nav-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .article-nav-link:hover {
+    background: #f4f4f4;
+    color: #000;
+  }
+
+  .article-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .article-nav-icon-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.12s ease;
+  }
+
+  .article-nav-icon-btn:hover {
+    background: #f0f0f0;
+  }
+
+  .article-nav-subscribe-btn {
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: #1a1a1a;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: background 0.12s ease;
+  }
+
+  .article-nav-subscribe-btn:hover {
+    background: #333;
+  }
+
+  /* ══════════════════════════════════════════════
+     MASTHEAD STRIP  (between nav and body)
+     ════════════════════════════════════════════ */
+  .article-pub-strip {
+    display: block;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #fff;
+  }
+
+  .article-pub-strip-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .article-pub-strip-line {
+    flex: 1;
+    height: 1px;
+    background: #d0d0d0;
+  }
+
+  .article-pub-strip-name {
+    font-size: 1.625rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #1a1a1a;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* ══════════════════════════════════════════════
+     PAGE BODY: two-column grid
+     ════════════════════════════════════════════ */
+  .article-body-wrap {
+    display: grid;
+    /* Article column: capped at 640 px (comfortable reading width).
+       Sidebar: fixed 280 px.
+       Outer container: 640 + 40 gap + 280 + 48 padding = 1008 px max.
+       On narrow desktops (≥ 1024 px) the article column shrinks naturally. */
+    grid-template-columns: minmax(0, 640px) 280px;
+    gap: 40px;
+    align-items: start;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .article-main-column {
+    min-width: 0;
+  }
+
+  /* ══════════════════════════════════════════════
+     ARTICLE COLUMN — content elements
+     ════════════════════════════════════════════ */
+
+  /* Breadcrumb */
+  .article-category {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #888;
+    margin: 0 0 14px;
+  }
+
+  .article-category-sep {
+    color: #ccc;
+  }
+
+  .article-category-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: #e53935;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  /* Headline */
+  .article-headline {
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    color: #111;
+  }
+
+  /* Subheadline — clean, no decorative border */
+  .article-subheadline {
+    display: block;
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.6;
+    color: #555;
+    margin: 0 0 18px;
+  }
+
+  /* Byline / metadata row */
+  .article-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: #666;
+    padding: 10px 0;
+    border-top: 1px solid #e8e8e8;
+    border-bottom: 1px solid #e8e8e8;
+    margin: 0 0 24px;
+  }
+
+  .article-meta-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .article-meta-author {
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .article-meta-sep {
+    color: #ccc;
+  }
+
+  .article-meta-date {
+    color: #666;
+  }
+
+  .article-meta-updated {
+    font-size: 12px;
+    color: #999;
+  }
+
+  /* Share buttons */
+  .article-meta-share {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .article-meta-share-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .article-meta-share-btn:hover {
+    background: #f2f2f2;
+    color: #1a1a1a;
+  }
+
+  /* Hero image */
+  .article-hero {
+    display: block;
+    margin: 0 0 32px;
+  }
+
+  .article-hero-img {
+    width: 100%;
+    height: 380px;
+    /* Placeholder gradient evokes a large outdoor crowd scene */
+    background: linear-gradient(
+      160deg,
+      #8a9a8a 0%,
+      #6e7d6e 20%,
+      #5c6b5c 40%,
+      #7a8a7a 60%,
+      #a0b0a0 80%,
+      #8a9a8a 100%
+    );
+    background-size: 200% 200%;
+  }
+
+  .article-hero-caption {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.4;
+  }
+
+  /* Body text */
+  .article-body {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #222;
+    margin: 0 0 22px;
+    /* Constrain to a comfortable reading measure (~65 chars) even if the
+       column is a touch wider on large viewports */
+    max-width: 620px;
+  }
+
+  /* Lede: first paragraph — slightly heavier weight draws the reader in */
+  .article-body--lede {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: #111;
+    line-height: 1.7;
+  }
+
+  /* Section subheads — mid-article dividers */
+  .article-section-head {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #111;
+    margin: 36px 0 14px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Pull quote — clean, no background fill */
+  .article-quote {
+    display: block;
+    margin: 32px 0;
+    padding: 14px 0 14px 20px;
+    border-left: 3px solid #1a1a1a;
+    font-size: 1.0625rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #333;
+    background: none;
+    max-width: 560px;
+  }
+
+  /* Analysis callout */
+  .article-analysis {
+    display: block;
+    padding: 12px 16px;
+    background: #f5f5f5;
+    border-left: 3px solid #aaa;
+    font-size: 14px;
+    color: #444;
+    margin: 28px 0;
+    max-width: 580px;
+  }
+
+  .article-analysis-label {
+    font-weight: 700;
+    color: #222;
+  }
+
+  .article-link {
+    color: #1a1a1a;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  /* ── Video widget: compact inline module, left-aligned with article text ── */
+  .ave-wrapper {
+    max-width: 300px;    /* portrait 9:16 → ~533 px tall; compact but clear */
+    margin: 32px 0;      /* top/bottom breathing room; no auto — stays left-aligned */
+  }
+
+  /* ══════════════════════════════════════════════
+     RIGHT SIDEBAR
+     ════════════════════════════════════════════ */
+  .article-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: sticky;
+    top: 120px; /* clears sticky nav + masthead strip */
+  }
+
+  /* Each card: no rounded corners, no shadow — editorial flat style.
+     Top accent border colors each section without feeling UI-widget-like. */
+  .sidebar-module {
+    border-top: 2px solid #1a1a1a;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 18px 0 20px;
+    margin-bottom: 24px;
+    background: #fff;
+  }
+
+  /* Section label — small caps, muted, with a hairline below */
+  .sidebar-module-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #999;
+    margin: 0 0 14px;
+    padding-bottom: 0;
+  }
+
+  /* ── Newsletter ─────────────────────────────── */
+
+  .sidebar-newsletter-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #444;
+    margin: 0 0 14px;
+  }
+
+  .sidebar-newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-newsletter-input {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 13px;
+    border: 1px solid #d0d0d0;
+    border-radius: 3px;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #1a1a1a;
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .sidebar-newsletter-input:focus {
+    border-color: #1a1a1a;
+    background: #fff;
+  }
+
+  .sidebar-newsletter-input::placeholder {
+    color: #b0b0b0;
+  }
+
+  .sidebar-newsletter-btn {
+    width: 100%;
+    padding: 9px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: #1a1a1a;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.02em;
+    transition: background 0.12s ease;
+  }
+
+  .sidebar-newsletter-btn:hover {
+    background: #333;
+  }
+
+  /* ── Trending Now ───────────────────────────── */
+
+  .sidebar-trending-arrow {
+    display: none; /* title already reads "Trending Now" */
+  }
+
+  .sidebar-trending-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Each story row: number on the left, headline on the right */
+  .sidebar-trending-item {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 9px 0;
+    border-bottom: 1px solid #f2f2f2;
+  }
+
+  .sidebar-trending-item:first-child {
+    padding-top: 0;
+  }
+
+  .sidebar-trending-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  /* Bold ordinal number — large enough to be decorative, muted enough to recede */
+  .sidebar-trending-num {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ddd;
+    line-height: 1.3;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .sidebar-trending-link {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #1a1a1a;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.12s ease;
+  }
+
+  .sidebar-trending-link:hover {
+    color: #555;
+    text-decoration: underline;
+  }
+
+  /* ── Advertisement slot ─────────────────────── */
+
+  /* Standard IAB Medium Rectangle: 300 × 250 px */
+  .sidebar-ad {
+    height: 250px;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #f5f5f5;
+    border: 1px solid #e4e4e4;
+  }
+
+  /* Faux ad creative — a gray rectangle to suggest banner artwork */
+  .sidebar-ad::before {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 44px;
+    background: #e0e0e0;
+    border-radius: 2px;
+  }
+
+  .sidebar-ad-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c0c0c0;
+    font-weight: 600;
+  }
+
+  /* ══════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════ */
+  .article-footer {
+    display: block;
+    background: #1a1a1a;
+    padding: 32px 24px;
+    margin-top: 0;
+  }
+
+  .article-footer-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  .article-footer-logo {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  .article-footer-links {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .article-footer-link {
+    font-size: 13px;
+    color: #aaa;
+    text-decoration: none;
+    transition: color 0.12s ease;
+  }
+
+  .article-footer-link:hover {
+    color: #fff;
+  }
+
+  .article-footer-meta {
+    display: flex;
+    gap: 48px;
+    margin-bottom: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #333;
+  }
+
+  .article-footer-sections,
+  .article-footer-legal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .article-footer-sections > span,
+  .article-footer-legal > span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 4px;
+  }
+
+  .article-footer-sections a,
+  .article-footer-legal a {
+    font-size: 13px;
+    color: #888;
+    text-decoration: none;
+    transition: color 0.12s ease;
+  }
+
+  .article-footer-sections a:hover,
+  .article-footer-legal a:hover {
+    color: #ccc;
+  }
+
+  .article-footer-copy {
+    font-size: 12px;
+    color: #555;
+    margin: 0;
+  }
+
+} /* end @media (min-width: 1024px) */

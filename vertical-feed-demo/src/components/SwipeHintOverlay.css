@@ -1,0 +1,15 @@
+.swipeHint {
+  position: absolute;
+  left: 50%;
+  bottom: 140px;
+  transform: translateX(-50%);
+  width: 220px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.swipeHint--fade {
+  opacity: 0;
+}

@@ -1,0 +1,336 @@
+/* ─── ArticleVideoEntry ─────────────────────────────────────────────────────
+   Inline media widget embedded in article flow between paragraphs.
+   Width matches the article column; height is driven by aspect-ratio.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.ave-wrapper {
+  display: block;
+  width: 100%;
+  margin: 24px 0;
+}
+
+/* ── Video container: portrait aspect-ratio box, tappable ── */
+.ave-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 0;
+  background: #111;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ave-container:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.5);
+}
+
+.ave-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* translateZ(0) promotes to GPU layer; backface-visibility prevents Safari flicker.
+     will-change is intentionally OMITTED here — it would keep a fullscreen-sized
+     compositor layer around after the open transition, which breaks hit-testing on
+     Safari/iOS (the stale layer bounds swallow events from feed-page). */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ── Shimmer: shown while video is loading ── */
+.ave-poster {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    #1a1a2e 0%,
+    #1a1a2e 35%,
+    #252540 50%,
+    #1a1a2e 65%,
+    #1a1a2e 100%
+  );
+  background-size: 200% 100%;
+  animation: ave-shimmer 2s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes ave-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50%       { background-position: 0 0; }
+}
+
+/* ── Error state ── */
+.ave-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0d0d;
+  z-index: 3;
+}
+
+.ave-retry-btn {
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ave-retry-btn:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Swipe hint overlay (first-time only, CSS-animated) ── */
+.ave-hint-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+  animation: ave-hint-fade 2.2s ease forwards;
+}
+
+.ave-hint-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.01em;
+}
+
+@keyframes ave-hint-fade {
+  0%   { opacity: 0; transform: translateY(8px); }
+  18%  { opacity: 1; transform: translateY(0);   }
+  72%  { opacity: 1; transform: translateY(0);   }
+  100% { opacity: 0; transform: translateY(-6px);}
+}
+
+/* ── Top overlay: dark gradient from top ── */
+.ave-top-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 14px 52px;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.62) 0%,
+    transparent 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;      /* let taps fall through to the container */
+}
+
+/* Re-enable pointer events only on the interactive button */
+.ave-top-overlay .ave-open-feed-btn {
+  pointer-events: auto;
+}
+
+.ave-dont-miss {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  flex: 1;
+  min-width: 0;
+}
+
+.ave-open-feed-btn {
+  flex-shrink: 0;
+  padding: 4px 15px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 59, 93, 1);
+  border-radius: 20px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  /* scale/press handled by GSAP — no CSS transition here */
+  will-change: transform;
+}
+
+/* ── Bottom overlay: dark gradient from bottom ── */
+.ave-bottom-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 48px 96px 14px 14px; /* right = 16px edge + 40px icon + 40px gap */
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    transparent 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;      /* let taps fall through to the container */
+}
+
+/* Re-enable pointer events only on interactive children */
+.ave-bottom-overlay .ave-more-btn {
+  pointer-events: auto;
+}
+
+/* Title block */
+.ave-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.ave-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ave-title--expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.ave-more-btn {
+  display: inline;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Progress bar — 3px strip pinned to the very bottom of the video */
+.ave-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ave-progress-fill {
+  height: 100%;
+  background: #fff;
+  transition: width 0.25s linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Sound button — floating round control, absolutely inside .ave-container */
+.ave-sound-btn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 4;
+  width: 50px;
+  height: 50px;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+  opacity: 0.9;
+}
+
+.ave-sound-btn:hover {
+  opacity: 1;
+}
+
+.ave-sound-btn:active {
+  transform: scale(0.9);
+}
+
+.ave-sound-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+}
+
+/* ── CTA bar ── */
+.ave-cta-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 15px;
+  box-sizing: border-box;
+  background: #ff3b5c;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Marquee ticker */
+.ave-cta-ticker {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* fade-out mask toward the CTA button */
+  -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 55%, transparent 100%);
+}
+
+.ave-cta-ticker__inner {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ave-marquee 5s linear infinite;
+}
+
+.ave-cta-ticker__inner span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+}
+
+@keyframes ave-marquee {
+  0%   { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* Outlined pill "Watch more" */
+.ave-cta-watch-btn {
+  flex-shrink: 0;
+  padding: 5px 15px;
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  /* scale/press handled by GSAP — no CSS transition here */
+  will-change: transform;
+}

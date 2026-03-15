@@ -1,0 +1,21 @@
+{
+  "name": "advertising-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "api",
+    "web",
+    "mobile",
+    "shared"
+  ],
+  "scripts": {
+    "dev:api": "cd api && npm run dev",
+    "dev:web": "cd web && npm run dev",
+    "dev:mobile": "cd mobile && npm run start",
+    "build": "npm run build --workspaces",
+    "db:migrate": "cd api && npm run db:migrate",
+    "db:seed": "cd api && npm run db:seed",
+    "db:studio": "cd api && npm run db:studio"
+  }
+}
+
